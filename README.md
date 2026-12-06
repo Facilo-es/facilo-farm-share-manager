@@ -66,7 +66,7 @@ Let members build their own box, sell extras like eggs and bread with it, fill n
 
 ## Install
 
-1. In WordPress, go to **Plugins → Add New**, search for **Facilo Farm Share Manager** and click **Install Now**, then **Activate**. WooCommerce must be active. (Or download `facilo-farm-share-manager.zip` from the [latest release](https://github.com/Facilo-es/facilo-farm-share-manager/releases/latest) and upload it under **Plugins → Add New → Upload Plugin**.)
+1. In WordPress, go to **Plugins → Add New**, search for **Facilo Farm Share Manager** and click **Install Now**, then **Activate**. WooCommerce must be active. (Or download the zip from [its wordpress.org page](https://wordpress.org/plugins/facilo-farm-share-manager/) and upload it under **Plugins → Add New → Upload Plugin**.)
 2. Open **Farm Share Manager** in the admin menu and follow the setup steps, or load the sample farm to look around first.
 
 Requires WordPress 6.6+, WooCommerce and PHP 7.4+.

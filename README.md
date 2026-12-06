@@ -56,7 +56,7 @@ Yes. One Pro licence covers one site, with unlimited members.
 Email [support@facilo.es](mailto:support@facilo.es), for the free plugin and for Pro; Pro buyers get priority. Every release gets security fixes for 5 years (see [SECURITY.md](SECURITY.md)).
 
 **How do I get updates?**
-In your WordPress dashboard, like any other plugin: the free plugin is [listed on wordpress.org](https://wordpress.org/plugins/facilo-farm-share-manager/). If you installed the older BoxDay zip from GitHub, install Facilo Farm Share Manager from **Plugins → Add New**, activate it, then delete BoxDay: your seasons, members and settings stay.
+In your WordPress dashboard, like any other plugin: the free plugin is [listed on wordpress.org](https://wordpress.org/plugins/facilo-farm-share-manager/). If you installed the older BoxDay zip from GitHub, deactivate BoxDay, install and activate Facilo Farm Share Manager from **Plugins → Add New**, and your seasons, members and settings are all there. Before you delete BoxDay, make sure **Delete all BoxDay data on uninstall** is unticked in its settings, because both plugins share the same data.
 
 ## Farm Share Manager Pro: earn more from every member
 

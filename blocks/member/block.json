@@ -1,0 +1,14 @@
+{
+ "$schema": "https://schemas.wp.org/trunk/block.json",
+ "apiVersion": 3,
+ "name": "boxday/member",
+ "title": "Farm Share Manager member page",
+ "category": "widgets",
+ "icon": "carrot",
+ "textdomain": "facilo-farm-share-manager",
+ "editorScript": "boxday-blocks",
+ "supports": {
+  "html": false
+ },
+ "attributes": {}
+}

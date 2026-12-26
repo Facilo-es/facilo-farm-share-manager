@@ -4,7 +4,7 @@ Tags: csa, farm share, vegetable box, farm, woocommerce
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -17,6 +17,8 @@ Run your CSA from your own website, and keep your season's money.
 Farm Share Manager fills your farm shares through your own site, lets members sort out their own swaps and away weeks, and hands you a harvest list and pickup sheets every week. You pay no monthly fee and no percentage of your sales.
 
 Your members pay at your normal WooCommerce checkout, with the payment methods you already use. Their details stay on your site.
+
+More screenshots and answers on [GitHub](https://github.com/Facilo-es/facilo-farm-share-manager).
 
 = Fill your shares =
 
@@ -59,6 +61,8 @@ Earn more from every member with Farm Share Manager Pro, for USD 79 a year:
 * Fill next season early with renewal links and early-bird prices
 * Print box labels and route sheets
 * See your money and who came back
+
+Get Pro at the [Farm Share Manager Pro checkout](https://checkout.freemius.com/plugin/44230/plan/77947/?language=auto), or from the Pro tab in the Farm Share Manager menu once the free plugin is installed.
 
 Free is complete on its own. It has no limits on members, seasons, shares or sites.
 
@@ -123,6 +127,10 @@ Farm Share Manager's pages sit in your own site and take your colors. We test on
 11. The waitlist offers open places, one person at a time
 
 == Changelog ==
+
+= 1.0.1 =
+* The waitlist form now says so when someone wasn't added, and keeps what they typed. Before, a form sent very quickly or after too many tries said "You're on the list" without saving.
+* After joining from the sign-up page, the answer shows at the top of the page.
 
 = 1.0.0 =
 * First release.

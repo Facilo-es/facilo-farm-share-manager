@@ -19,7 +19,7 @@
   "component": {
    "type": "application",
    "name": "facilo-farm-share-manager",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "description": "Facilo Farm Share Manager, CSA farm shares for WooCommerce. No bundled third-party code.",
    "licenses": [
     {

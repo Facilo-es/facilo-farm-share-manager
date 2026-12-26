@@ -22,6 +22,20 @@ class Waitlist {
 	public static $notice = '';
 
 	/**
+	 * Why a join wasn't saved, for the person who sent it.
+	 *
+	 * @var string
+	 */
+	public static $error = '';
+
+	/**
+	 * What they typed, so a refused form comes back filled in.
+	 *
+	 * @var array
+	 */
+	private static $typed = array();
+
+	/**
 	 * Hooks.
 	 */
 	public static function init() {
@@ -48,7 +62,7 @@ class Waitlist {
 	}
 
 	/**
-	 * The join form, under the full message. Values are escaped here.
+	 * The join form, or nothing once they're on the list. Values are escaped here.
 	 *
 	 * @param array $season Season row.
 	 * @return string
@@ -56,40 +70,66 @@ class Waitlist {
 	public static function form_html( $season ) {
 		$word = Format::word();
 		if ( '' !== self::$notice ) {
-			return '<p class="msg ok" role="status">' . esc_html( self::$notice ) . '</p>';
+			return '';
 		}
+		$old   = self::$typed + array(
+			'name'    => '',
+			'email'   => '',
+			'phone'   => '',
+			'size_id' => 0,
+			'sites'   => null,
+			't0'      => time(),
+		);
 		$html  = '<form class="wl" method="post">';
 		$html .= '<input type="hidden" name="boxday_waitlist" value="' . esc_attr( Links::form_token() ) . '"><input type="hidden" name="season_id" value="' . (int) $season['id'] . '">';
 		$html .= '<p class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>';
-		$html .= '<input type="hidden" name="t0" value="' . (int) time() . '">';
+		$html .= '<input type="hidden" name="t0" value="' . (int) $old['t0'] . '">';
 		$html .= '<h2>' . esc_html__( 'Join the waitlist', 'facilo-farm-share-manager' ) . '</h2>';
-		$html .= '<label class="fl">' . esc_html__( 'Name', 'facilo-farm-share-manager' ) . '<input type="text" name="wl_name" required autocomplete="name"></label>';
-		$html .= '<label class="fl">' . esc_html__( 'Email', 'facilo-farm-share-manager' ) . '<input type="email" name="wl_email" required autocomplete="email"></label>';
-		$html .= '<label class="fl">' . esc_html__( 'Phone (optional)', 'facilo-farm-share-manager' ) . '<input type="tel" name="wl_phone" autocomplete="tel"></label>';
+		$html .= '<label class="fl">' . esc_html__( 'Name', 'facilo-farm-share-manager' ) . '<input type="text" name="wl_name" value="' . esc_attr( $old['name'] ) . '" required autocomplete="name"></label>';
+		$html .= '<label class="fl">' . esc_html__( 'Email', 'facilo-farm-share-manager' ) . '<input type="email" name="wl_email" value="' . esc_attr( $old['email'] ) . '" required autocomplete="email"></label>';
+		$html .= '<label class="fl">' . esc_html__( 'Phone (optional)', 'facilo-farm-share-manager' ) . '<input type="tel" name="wl_phone" value="' . esc_attr( $old['phone'] ) . '" autocomplete="tel"></label>';
 		$html .= '<label class="fl">' . esc_html( sprintf( /* translators: %s: word for a share. */ __( 'Which %s?', 'facilo-farm-share-manager' ), $word ) ) . '<select name="size_id">';
 		foreach ( Seasons::shares( (int) $season['id'], 'main' ) as $share ) {
 			foreach ( Seasons::sizes( (int) $share['id'] ) as $size ) {
-				$html .= '<option value="' . (int) $size['id'] . '">' . esc_html( $share['name'] . ', ' . $size['name'] ) . '</option>';
+				$html .= '<option value="' . (int) $size['id'] . '"' . selected( (int) $old['size_id'], (int) $size['id'], false ) . '>' . esc_html( $share['name'] . ', ' . $size['name'] ) . '</option>';
 			}
 		}
 		$html .= '</select></label><fieldset class="fl"><legend>' . esc_html__( 'Where could you collect it?', 'facilo-farm-share-manager' ) . '</legend>';
 		foreach ( Seasons::sites( (int) $season['id'] ) as $site ) {
-			$html .= '<label class="ck"><input type="checkbox" name="sites[]" value="' . (int) $site['id'] . '" checked><i></i>' . esc_html( $site['name'] ) . '</label>';
+			$html .= '<label class="ck"><input type="checkbox" name="sites[]" value="' . (int) $site['id'] . '"' . checked( null === $old['sites'] || in_array( (int) $site['id'], $old['sites'], true ), true, false ) . '><i></i>' . esc_html( $site['name'] ) . '</label>';
 		}
 		$html .= '</fieldset><button class="btn" type="submit">' . esc_html__( 'Join the waitlist', 'facilo-farm-share-manager' ) . '</button></form>';
 		return $html;
 	}
 
 	/**
+	 * The answer to a post: on the list, or not and why. Empty when nothing was posted.
+	 *
+	 * @return string
+	 */
+	public static function message_html() {
+		if ( '' !== self::$error ) {
+			return '<p class="err" role="alert">' . esc_html( self::$error ) . '</p>';
+		}
+		return '' !== self::$notice ? '<p class="msg ok" role="status">' . esc_html( self::$notice ) . '</p>' : '';
+	}
+
+	/**
 	 * Saves a join from the sign-up page. A honeypot, a minimum fill time and rate limits keep bots out.
+	 * Only the honeypot is told it worked: anyone else hears that they aren't on the list, and why.
 	 */
 	public static function handle_post() {
-		if ( ! isset( $_POST['boxday_waitlist'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['boxday_waitlist'] ) ), Links::NONCE ) || ! Links::same_site() ) {
+		if ( ! isset( $_POST['boxday_waitlist'] ) ) {
 			return;
 		}
-		$done = __( 'You\'re on the list. We\'ll email you if a place opens up.', 'facilo-farm-share-manager' );
-		$bot  = ! empty( $_POST['website'] ) || ( time() - ( isset( $_POST['t0'] ) ? absint( $_POST['t0'] ) : 0 ) ) < 3;
-		$in   = array(
+		$valid = wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['boxday_waitlist'] ) ), Links::NONCE ) && Links::same_site();
+		$done  = __( 'You\'re on the list. We\'ll email you if a place opens up.', 'facilo-farm-share-manager' );
+		if ( ! empty( $_POST['website'] ) ) {
+			self::$notice = $done;
+			return;
+		}
+		$t0    = isset( $_POST['t0'] ) ? absint( $_POST['t0'] ) : 0;
+		$in    = array(
 			'season_id' => isset( $_POST['season_id'] ) ? absint( $_POST['season_id'] ) : 0,
 			'size_id'   => isset( $_POST['size_id'] ) ? absint( $_POST['size_id'] ) : 0,
 			'sites'     => isset( $_POST['sites'] ) ? array_map( 'absint', (array) $_POST['sites'] ) : array(),
@@ -97,15 +137,26 @@ class Waitlist {
 			'email'     => isset( $_POST['wl_email'] ) ? sanitize_email( wp_unslash( $_POST['wl_email'] ) ) : '',
 			'phone'     => isset( $_POST['wl_phone'] ) ? sanitize_text_field( wp_unslash( $_POST['wl_phone'] ) ) : '',
 		);
-		$ip   = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-		if ( $bot || Rest::limited( 'wl' . $ip, 10, HOUR_IN_SECONDS ) ) {
+		$ip    = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+		$again = __( 'That didn\'t go through, so you\'re not on the list yet. Please press the button again.', 'facilo-farm-share-manager' );
+		if ( ! $valid || time() - $t0 < 3 ) {
+			self::$error = $again;
+		} elseif ( ! is_email( $in['email'] ) || '' === $in['name'] ) {
+			self::$error = __( 'You\'re not on the list yet. Please check your name and email, then send it again.', 'facilo-farm-share-manager' );
+		} elseif ( Rest::limited( 'wl' . $ip, 10, HOUR_IN_SECONDS ) ) {
+			self::$error = __( 'You\'re not on the list yet: too many requests came from your connection. Please try again in an hour.', 'facilo-farm-share-manager' );
+		} elseif ( self::join( $in ) ) {
 			self::$notice = $done;
-			return;
+		} else {
+			self::$error = $again;
 		}
-		if ( ! is_email( $in['email'] ) || '' === $in['name'] ) {
-			return;
+		if ( '' !== self::$error ) {
+			self::$typed = $in;
+			// The email as typed, even if it isn't one, so it can be corrected.
+			self::$typed['email'] = isset( $_POST['wl_email'] ) ? sanitize_text_field( wp_unslash( $_POST['wl_email'] ) ) : '';
+			// The first opening time counts, so pressing again works at once.
+			self::$typed['t0'] = min( $t0, time() );
 		}
-		self::$notice = self::join( $in ) ? $done : '';
 	}
 
 	/**

@@ -1,8 +1,9 @@
 <?php
 /**
  * Plugin Name:       Facilo Farm Share Manager for WooCommerce
+ * Plugin URI:        https://github.com/Facilo-es/facilo-farm-share-manager
  * Description:       Fill your CSA from your own website: sign-ups, payment plans, swaps, skips, harvest totals and pickup sheets. No monthly fee, no share of sales.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -24,7 +25,7 @@ if ( defined( 'BOXDAY_VERSION' ) ) {
 	return;
 }
 
-define( 'BOXDAY_VERSION', '1.0.0' );
+define( 'BOXDAY_VERSION', '1.0.1' );
 define( 'BOXDAY_FILE', __FILE__ );
 define( 'BOXDAY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BOXDAY_URL', plugin_dir_url( __FILE__ ) );

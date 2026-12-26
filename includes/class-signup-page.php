@@ -139,7 +139,7 @@ class Signup_Page {
 		}
 		$choices = self::defaults( $season, $choices );
 		if ( ! $choices ) {
-			return self::message( $season, self::full_line() ) . '<div class="wrap">' . Waitlist::form_html( $season ) . '</div>';
+			return self::message( $season, self::full_line() ) . '<div class="wrap">' . Waitlist::message_html() . Waitlist::form_html( $season ) . '</div>';
 		}
 		$resolved = Cart::resolve_site( $choices );
 		$no_route = false;
@@ -167,6 +167,7 @@ class Signup_Page {
 		if ( '' !== $error ) {
 			echo '<p class="err" role="alert">' . esc_html( $error ) . '</p>';
 		}
+		self::out( Waitlist::message_html() );
 		?>
 		<div class="wrap">
 			<section class="top"><h1><?php echo esc_html( $season['name'] ); ?></h1><p class="sub"><?php echo esc_html( self::season_line( $season, $q ) ); ?></p></section>
@@ -191,8 +192,8 @@ class Signup_Page {
 			<section class="step" id="total"><h2><?php esc_html_e( 'Your total', 'facilo-farm-share-manager' ); ?></h2>
 				<?php self::summary( $season, $choices, $q ); ?>
 			</section>
-			<?php if ( '' === $choices['offer'] && self::something_full( $season ) ) : ?>
-				<details class="step wld"><summary><?php echo esc_html( self::full_line() ); ?></summary><?php self::out( Waitlist::form_html( $season ) ); ?></details>
+			<?php if ( '' === $choices['offer'] && '' === Waitlist::$notice && self::something_full( $season ) ) : ?>
+				<details class="step wld"<?php echo '' !== Waitlist::$error ? ' open' : ''; ?>><summary><?php echo esc_html( self::full_line() ); ?></summary><?php self::out( Waitlist::form_html( $season ) ); ?></details>
 			<?php endif; ?>
 		</div>
 		<?php

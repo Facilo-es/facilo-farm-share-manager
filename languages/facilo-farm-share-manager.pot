@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Facilo Farm Share Manager for WooCommerce 1.0.0\n"
+"Project-Id-Version: Facilo Farm Share Manager for WooCommerce 1.0.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/facilo-farm-share-manager\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2505,4 +2505,13 @@ msgstr ""
 #: blocks/this-week/block.json
 msgctxt "block title"
 msgid "Farm Share Manager this week's box"
+msgstr ""
+
+msgid "That didn't go through, so you're not on the list yet. Please press the button again."
+msgstr ""
+
+msgid "You're not on the list yet. Please check your name and email, then send it again."
+msgstr ""
+
+msgid "You're not on the list yet: too many requests came from your connection. Please try again in an hour."
 msgstr ""
